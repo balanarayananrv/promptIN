@@ -40,3 +40,9 @@ promptIN detects your active AI tab automatically, or you can switch/launch from
 - Dynamic file upload slots:
   * Explicit tags: {{pdf: Book}}, {{image: Reference}}, or [Attach Resume]
   * Natural text: "image 1 is reference, image 2 is person" or "attached PDF is a book"
+
+
+5. About
+--------
+promptIN — a charsware build
+Repository: https://github.com/balanarayananrv/promptIN

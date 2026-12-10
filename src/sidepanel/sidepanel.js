@@ -19,6 +19,7 @@
     helpToggleBtn: document.getElementById('helpToggleBtn'),
     helpCard: document.getElementById('helpCard'),
     helpCloseBtn: document.getElementById('helpCloseBtn'),
+    repoClickGoLink: document.getElementById('repoClickGoLink'),
     presetDropdown: document.getElementById('presetDropdown'),
     presetTrigger: document.getElementById('presetTrigger'),
     presetValueLabel: document.getElementById('presetValueLabel'),
@@ -1056,6 +1057,13 @@
     els.helpCloseBtn.addEventListener('click', () => {
       els.helpCard.classList.add('hidden');
     });
+
+    if (els.repoClickGoLink) {
+      els.repoClickGoLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        chrome.tabs.create({ url: els.repoClickGoLink.href, active: true });
+      });
+    }
 
     els.fixErrorsBtn.addEventListener('click', () => switchTab('edit'));
 

@@ -77,6 +77,9 @@ For a quick printable guide, see [HOW_TO_USE.txt](HOW_TO_USE.txt).
 
 ---
 
-## License
+## About & License
+
+**promptIN** — *a charsware build*  
+Repository: https://github.com/balanarayananrv/promptIN
 
 Released under the [MIT License](LICENSE).
