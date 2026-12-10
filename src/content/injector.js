@@ -261,6 +261,8 @@
     });
   }
 
+  let isInjecting = false;
+
   function findComposerFileInput(editor, preferMultiple) {
     const isValid = (el) => {
       const idClass = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
@@ -282,10 +284,9 @@
       : null;
     if (composer) {
       const match = pickBest(Array.from(composer.querySelectorAll('input[type="file"]')));
-      if (match) return { input: match, insideComposer: true };
+      if (match) return match;
     }
-    const fallback = pickBest(Array.from(document.querySelectorAll('input[type="file"]')));
-    return fallback ? { input: fallback, insideComposer: false } : null;
+    return pickBest(Array.from(document.querySelectorAll('input[type="file"]')));
   }
 
   function findSingleDropTarget(editor) {
@@ -305,27 +306,6 @@
     return editor || null;
   }
 
-  function countComposerAttachments() {
-    return document.querySelectorAll(
-      [
-        'input-area-v2 img',
-        '.input-area img',
-        'form img',
-        'fieldset img',
-        'form [style*="background-image"]',
-        '.file-preview-container',
-        '[data-test-id*="file"]',
-        '[data-testid*="file"]',
-        '[data-testid*="attachment"]',
-        'button[aria-label*="Remove file" i]',
-        'button[aria-label*="Remove image" i]',
-        '.uploader-file-preview',
-        '.attachment-chip',
-        'mat-chip'
-      ].join(', ')
-    ).length;
-  }
-
   async function attachFilesToComposer(editor, filePayloads) {
     if (!Array.isArray(filePayloads) || filePayloads.length === 0) {
       return { attached: false, count: 0 };
@@ -336,17 +316,14 @@
       dt.items.add(dataUrlToFile(payload));
     }
 
-    const beforeCount = countComposerAttachments();
-
-    const foundInput = findComposerFileInput(editor, filePayloads.length > 1);
-    if (foundInput && foundInput.input) {
+    const fileInput = findComposerFileInput(editor, filePayloads.length > 1);
+    if (fileInput) {
       try {
-        foundInput.input.files = dt.files;
-        foundInput.input.dispatchEvent(new Event('change', { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 850));
-        if (foundInput.insideComposer || countComposerAttachments() > beforeCount) {
-          return { attached: true, count: dt.files.length };
-        }
+        fileInput.value = '';
+        fileInput.files = dt.files;
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 900));
+        return { attached: true, count: dt.files.length };
       } catch (_) {
       }
     }
@@ -362,15 +339,13 @@
           });
           dropTarget.dispatchEvent(ev);
         }
-        await new Promise((r) => setTimeout(r, 850));
-        if (countComposerAttachments() > beforeCount) {
-          return { attached: true, count: dt.files.length };
-        }
+        await new Promise((r) => setTimeout(r, 900));
+        return { attached: true, count: dt.files.length };
       } catch (_) {
       }
     }
 
-    if (editor && countComposerAttachments() === beforeCount) {
+    if (editor) {
       try {
         editor.focus();
         const pasteEv = new ClipboardEvent('paste', {
@@ -379,10 +354,8 @@
           clipboardData: dt
         });
         editor.dispatchEvent(pasteEv);
-        await new Promise((r) => setTimeout(r, 650));
-        if (countComposerAttachments() > beforeCount) {
-          return { attached: true, count: dt.files.length };
-        }
+        await new Promise((r) => setTimeout(r, 700));
+        return { attached: true, count: dt.files.length };
       } catch (_) {
       }
     }
@@ -409,66 +382,74 @@
   }
 
   async function handleInjectPrompt(promptText, autoSubmit, files) {
-    const platform = getPlatformId();
-    const editor = findPromptEditor();
-    if (!editor) {
-      return {
-        ok: false,
-        platform,
-        error: 'Could not find the chat input box on this page. Reload the AI chat tab and try again.'
+    if (isInjecting) {
+      return { ok: false, error: 'Prompt injection already in progress.' };
+    }
+    isInjecting = true;
+    try {
+      const platform = getPlatformId();
+      const editor = findPromptEditor();
+      if (!editor) {
+        return {
+          ok: false,
+          platform,
+          error: 'Could not find the chat input box on this page. Reload the AI chat tab and try again.'
+        };
+      }
+
+      let fileResult = { attached: false, count: 0 };
+      if (Array.isArray(files) && files.length > 0) {
+        fileResult = await attachFilesToComposer(editor, files);
+      }
+
+      setEditorText(editor, promptText);
+
+      if (!autoSubmit) {
+        return {
+          ok: true,
+          platform,
+          submitted: false,
+          filesAttached: fileResult.attached,
+          fileCount: fileResult.count
+        };
+      }
+
+      const waitBudget = fileResult.count > 0 ? 5000 : 1400;
+      const sendBtn = await waitForEnabledSendButton(editor, waitBudget);
+      if (sendBtn) {
+        sendBtn.click();
+        return {
+          ok: true,
+          platform,
+          submitted: true,
+          filesAttached: fileResult.attached,
+          fileCount: fileResult.count
+        };
+      }
+
+      editor.focus();
+      const enterOpts = {
+        key: 'Enter',
+        code: 'Enter',
+        keyCode: 13,
+        which: 13,
+        bubbles: true,
+        cancelable: true
       };
-    }
+      editor.dispatchEvent(new KeyboardEvent('keydown', enterOpts));
+      editor.dispatchEvent(new KeyboardEvent('keyup', enterOpts));
 
-    let fileResult = { attached: false, count: 0 };
-    if (Array.isArray(files) && files.length > 0) {
-      fileResult = await attachFilesToComposer(editor, files);
-    }
-
-    setEditorText(editor, promptText);
-
-    if (!autoSubmit) {
       return {
         ok: true,
         platform,
         submitted: false,
         filesAttached: fileResult.attached,
-        fileCount: fileResult.count
+        fileCount: fileResult.count,
+        reason: 'Prompt filled — press Enter if it has not submitted.'
       };
+    } finally {
+      isInjecting = false;
     }
-
-    const waitBudget = fileResult.count > 0 ? 5000 : 1400;
-    const sendBtn = await waitForEnabledSendButton(editor, waitBudget);
-    if (sendBtn) {
-      sendBtn.click();
-      return {
-        ok: true,
-        platform,
-        submitted: true,
-        filesAttached: fileResult.attached,
-        fileCount: fileResult.count
-      };
-    }
-
-    editor.focus();
-    const enterOpts = {
-      key: 'Enter',
-      code: 'Enter',
-      keyCode: 13,
-      which: 13,
-      bubbles: true,
-      cancelable: true
-    };
-    editor.dispatchEvent(new KeyboardEvent('keydown', enterOpts));
-    editor.dispatchEvent(new KeyboardEvent('keyup', enterOpts));
-
-    return {
-      ok: true,
-      platform,
-      submitted: false,
-      filesAttached: fileResult.attached,
-      fileCount: fileResult.count,
-      reason: 'Prompt filled — press Enter if it has not submitted.'
-    };
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
