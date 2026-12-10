@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>promptIN</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="header">
+      <div class="brand">
+        <img src="../../icons/icon48.png" alt="promptIN logo" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-title">Prompt<span class="brand-in">IN</span></div>
+          <div class="brand-sub" id="brandSub">Universal prompt builder</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="platform-dropdown" id="platformDropdown">
+          <button type="button" class="connection-pill" id="platformTrigger" aria-haspopup="listbox" aria-expanded="false" title="Active platform & capabilities">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Checking...</span>
+            <svg class="pill-chev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="custom-menu platform-menu hidden" id="platformMenu" role="listbox"></div>
+        </div>
+
+        <button type="button" class="info-btn" id="helpToggleBtn" title="How promptIN works" aria-label="Quick help">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="help-card hidden" id="helpCard">
+      <div class="help-head">
+        <span>How promptIN Works</span>
+        <button type="button" class="help-close" id="helpCloseBtn" aria-label="Close help">×</button>
+      </div>
+      <ol class="help-list">
+        <li><strong>Multi-Platform:</strong> Auto-connects to <strong>Gemini</strong>, <strong>ChatGPT</strong>, <strong>Claude</strong>, and <strong>Grok</strong> (or switch via the top-right pill).</li>
+        <li><strong>Dynamic Fields &amp; Files:</strong> Add placeholders like <code>{{Topic}}</code> or file mentions like <code>{{pdf: Book}}</code> / <code>image 1 is reference</code>. Blank fields stay empty.</li>
+        <li><strong>Platform-Aware:</strong> Incompatible file types (or <em>Text-Only Mode</em>) are flagged automatically per platform.</li>
+      </ol>
+    </section>
+
+    <section class="preset-bar">
+      <div class="custom-select" id="presetDropdown">
+        <button type="button" class="select-trigger" id="presetTrigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 12 12 17 22 12"></polyline>
+              <polyline points="2 17 12 22 22 17"></polyline>
+            </svg>
+          </span>
+          <span class="select-value" id="presetValueLabel">Select preset</span>
+          <span class="select-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </button>
+        <div class="custom-menu hidden" id="presetMenu" role="listbox"></div>
+      </div>
+
+      <div class="preset-actions">
+        <button type="button" class="pill-btn" id="newPresetBtn" title="Create new prompt preset">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>New</span>
+        </button>
+        <button type="button" class="pill-btn" id="dupPresetBtn" title="Duplicate current preset">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Clone</span>
+        </button>
+        <button type="button" class="pill-btn danger" id="delPresetBtn" title="Delete current preset">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          <span>Del</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="inline-dialog hidden" id="inlineDialog">
+      <div class="dialog-content">
+        <p class="dialog-title" id="dialogTitle">New Prompt Preset</p>
+        <input type="text" id="dialogInput" class="dialog-input hidden" placeholder="e.g., Instagram Carousel SEO" />
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" id="dialogCancelBtn">Cancel</button>
+          <button type="button" class="btn-white-sm" id="dialogConfirmBtn">Confirm</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs-wrap" role="tablist">
+      <div class="tabs">
+        <button type="button" class="tab active" id="tabFill" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          <span>Fill &amp; Send</span>
+          <span class="badge" id="tabFieldCount">0</span>
+        </button>
+        <button type="button" class="tab" id="tabEdit" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          <span>Edit Prompt</span>
+          <span class="badge error hidden" id="tabErrorCount">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="main">
+      <section class="view" id="fillView">
+        <div class="error-banner fill-error hidden" id="fillErrorBanner">
+          <div class="error-banner-head">
+            <span id="fillErrorTitle">Duplicate fields detected</span>
+            <button type="button" class="btn-fix-sm" id="fixErrorsBtn">Fix in Edit Prompt</button>
+          </div>
+          <ul class="error-list" id="fillErrorList"></ul>
+        </div>
+
+        <div class="progress-bar-row">
+          <div class="progress-left">
+            <span class="fill-progress" id="fillProgress">0 / 0 filled</span>
+            <div class="segmented-track" id="segmentedTrack" aria-hidden="true"></div>
+          </div>
+          <div class="quick-actions">
+            <button type="button" class="chip-action-btn" id="fillSampleBtn" title="Fill fields with example values">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"></path></svg>
+              <span>Fill Sample</span>
+            </button>
+            <button type="button" class="chip-action-btn" id="clearFieldsBtn" title="Clear all inputs and files">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="fieldsContainer" class="fields-list"></div>
+
+        <section class="attach-section hidden" id="attachSection">
+          <div class="attach-section-head">
+            <span class="attach-section-title">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+              <span>Required Files</span>
+            </span>
+            <span class="attach-section-count" id="attachSectionCount">0 / 0 attached</span>
+          </div>
+          <div class="platform-note hidden" id="platformAttachNote"></div>
+          <div id="attachmentsContainer" class="attachments-list"></div>
+        </section>
+
+        <div class="empty-fields hidden" id="emptyFieldsMsg">
+          <p>No dynamic fields or file slots detected in this prompt.</p>
+          <p class="muted">Open <strong>Edit Prompt</strong> and add <code>- Label: [Insert hint]</code>, <code>{{Field}}</code>, or <code>{{pdf: Book}}</code>.</p>
+        </div>
+
+        <details class="preview-box" id="previewDetails">
+          <summary>
+            <span class="preview-title">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <span>Preview Final Prompt</span>
+            </span>
+            <span class="preview-right">
+              <span class="char-pill" id="promptCharCount">0 chars</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </summary>
+          <pre id="promptPreview" class="prompt-preview"></pre>
+        </details>
+      </section>
+
+      <section class="view edit-view hidden" id="editView">
+        <div class="edit-group">
+          <label class="edit-label" for="presetNameInput">Preset Name</label>
+          <input type="text" id="presetNameInput" class="text-input" placeholder="Prompt template name" />
+        </div>
+
+        <div class="edit-group grow">
+          <div class="error-banner hidden" id="editorErrorBanner">
+            <div class="error-banner-head">
+              <span id="editorErrorTitle">Duplicate input fields not allowed</span>
+            </div>
+            <ul class="error-list" id="editorErrorList"></ul>
+          </div>
+
+          <div class="editor-header">
+            <span class="edit-label">Fields Detected</span>
+            <span class="detected-pill" id="editorFieldStatus">0 detected</span>
+          </div>
+          <div class="chip-row" id="detectedChips"></div>
+          <textarea id="promptEditor" class="prompt-editor" spellcheck="false" placeholder="Paste or write your prompt here. Add dynamic fields or file references:&#10;- Topic: [Insert Topic, e.g., Product Launch]&#10;- Source File: {{pdf: Book}}&#10;or {{Audience}}"></textarea>
+        </div>
+
+        <details class="syntax-help">
+          <summary>Field &amp; file syntax</summary>
+          <ul>
+            <li><strong>Text fields:</strong> <code>- Label: [Insert hint]</code>, <code>{{Field}}</code>, or <code>{{Field | hint}}</code> (unique names required)</li>
+            <li><strong>File slots:</strong> <code>{{pdf: Book}}</code>, <code>{{image: Reference}}</code>, <code>[Attach Resume]</code></li>
+            <li><strong>Auto-detected files:</strong> <code>image 1 is reference, image 2 is person</code>, or <code>attached PDF is a book</code></li>
+          </ul>
+        </details>
+
+        <div class="editor-footer">
+          <button type="button" class="btn-ghost" id="resetDefaultBtn">Reset to Default</button>
+          <span class="save-state" id="saveState">Saved</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="fillFooter">
+      <div class="toast hidden" id="toastMsg"></div>
+      <div class="footer-buttons">
+        <button type="button" class="btn-send-primary" id="sendGeminiBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2z"></path></svg>
+          <span id="sendBtnLabel">Send to Gemini</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+        <button type="button" class="btn-pill-secondary" id="fillOnlyBtn" title="Insert into active chat box without sending">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+          <span>Fill Only</span>
+        </button>
+        <button type="button" class="btn-pill-secondary" id="copyPromptBtn" title="Copy rendered prompt to clipboard">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Copy</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../core/platforms.js"></script>
+  <script src="../core/parser.js"></script>
+  <script src="../core/presets.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

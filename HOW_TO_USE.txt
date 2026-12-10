@@ -1,0 +1,42 @@
+promptIN — Quick Start & User Guide
+===================================
+
+1. Install in Google Chrome
+---------------------------
+1. Open Chrome and go to: chrome://extensions
+2. Turn ON "Developer mode" (top-right toggle).
+3. Click "Load unpacked".
+4. Select the "promptIN" folder.
+5. Pin "promptIN" from the Extensions puzzle icon for quick access.
+
+
+2. Daily Usage
+--------------
+1. Open Gemini, ChatGPT, Claude, or Grok in Chrome.
+2. Click the promptIN icon to open the Side Panel.
+3. Choose a prompt preset from the top dropdown (or create your own with "+ New").
+4. Fill in only the fields you need — any field left blank stays empty when sent.
+5. If your prompt requires images or PDFs, upload them in the "Required Files" slots.
+6. Click "Send to <Platform>" (or "Fill Only" to review before sending, or "Copy").
+
+
+3. Supported Platforms
+----------------------
+promptIN detects your active AI tab automatically, or you can switch/launch from the top-right pill:
+- Gemini        : Text, Images, PDF, Docs, Sheets, Audio & Video
+- ChatGPT       : Text, Images, PDF, Docs & Sheets
+- Claude        : Text, Images, PDF, Docs & Sheets
+- Grok          : Text, Images, PDF & Docs
+- Text-Only Mode: Text-only conversations (disables file slots & copies prompt)
+
+
+4. Creating Dynamic Prompts ("Edit Prompt" Tab)
+-----------------------------------------------
+- Text input fields:
+  * - Topic: [Insert Topic, e.g., Product Launch Announcement]
+  * {{Topic}} or {{Topic | Enter your topic}}
+  Note: Each field name must be unique (duplicates trigger an error badge).
+
+- Dynamic file upload slots:
+  * Explicit tags: {{pdf: Book}}, {{image: Reference}}, or [Attach Resume]
+  * Natural text: "image 1 is reference, image 2 is person" or "attached PDF is a book"
